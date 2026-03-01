@@ -1,0 +1,15 @@
+name: serinus_sequelize
+description: A sample command-line application.
+version: 1.0.0
+# repository: https://github.com/my_org/my_repo
+
+environment:
+  sdk: ^3.11.0
+
+# Add regular dependencies here.
+dependencies:
+  sequelize_orm: ^0.2.0
+
+dev_dependencies:
+  sequelize_orm_generator: ^0.2.0
+  build_runner: ^2.4.0
