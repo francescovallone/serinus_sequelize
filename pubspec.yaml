@@ -9,6 +9,7 @@ environment:
 # Add regular dependencies here.
 dependencies:
   sequelize_orm: ^0.2.0
+  serinus: ^2.1.4
 
 dev_dependencies:
   sequelize_orm_generator: ^0.2.0
