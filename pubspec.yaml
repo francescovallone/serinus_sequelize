@@ -8,6 +8,7 @@ environment:
 
 # Add regular dependencies here.
 dependencies:
+  dotenv: ^4.2.0
   sequelize_orm: ^0.2.0
   serinus: ^2.1.4
 
