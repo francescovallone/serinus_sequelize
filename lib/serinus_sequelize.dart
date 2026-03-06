@@ -56,7 +56,7 @@ class SequelizeModule extends Module {
     );
 
     await ds.initialize(models: models);
-
+    await ds.sync(force: true, alter: true);
     _GlobalModelsRegistry.set({
       for (var model in models) model.runtimeType: model,
     });

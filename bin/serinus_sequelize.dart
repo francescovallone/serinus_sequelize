@@ -10,8 +10,6 @@ class AppController extends Controller {
       final sequelize = context.use<Sequelize>();
       final users = context.use<UserModel>();
 
-      await sequelize.sync(force: true, alter: true);
-
       await sequelize.seed(seeders: [UserSeeder()]);
 
       return await users.findAll();
