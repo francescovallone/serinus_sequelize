@@ -1,8 +1,10 @@
 import 'package:sequelize_orm/sequelize_orm.dart';
-import 'package:sequelize_orm/src/bridge/bridge_client.dart';
 import 'package:serinus/serinus.dart';
 
-class SequelizeModule extends Module implements Sequelize {
+class SequelizeModule extends Module {
+
+  bool get isGlobal => true;
+
   final _sequelize = Sequelize();
 
   final SequelizeCoreOptions connection;
@@ -60,88 +62,11 @@ class SequelizeModule extends Module implements Sequelize {
     });
     return DynamicModule(
       providers: [
-        Provider.forValue<SequelizeModule>(this),
         Provider.forValue<Sequelize>(_sequelize),
       ],
-      exports: [SequelizeModule, Sequelize],
+      exports: [Sequelize],
     );
   }
-
-  @protected
-  @override
-  void addModels(List<Model<dynamic>> models) => _sequelize.addModels(models);
-
-  @override
-  Future<void> authenticate() => _sequelize.authenticate();
-
-  @override
-  BridgeClient get bridge => _sequelize.bridge;
-
-  @override
-  Future<void> close() => _sequelize.close();
-
-  @override
-  Sequelize createInstance({
-    required SequelizeCoreOptions connection,
-    Function(String sql)? logging,
-    SequelizePoolOptions? pool,
-    bool debug = false,
-    bool normalizeJsonTypes = true,
-  }) {
-    return _sequelize.createInstance(
-      connection: connection,
-      logging: logging,
-      pool: pool,
-      debug: debug,
-      normalizeJsonTypes: normalizeJsonTypes,
-    );
-  }
-
-  @override
-  void define(
-    String name,
-    Map<String, Map<String, dynamic>> attributes,
-    Map<String, dynamic> options,
-  ) => _sequelize.define(name, attributes, options);
-
-  @override
-  Future<void> destroyAll({bool? force, bool? individualHooks}) =>
-      _sequelize.destroyAll(force: force, individualHooks: individualHooks);
-
-  @override
-  Model<dynamic>? getModel(String name) => _sequelize.getModel(name);
-
-  @override
-  Future<void> initialize({required List<Model<dynamic>> models}) =>
-      _sequelize.initialize(models: models);
-
-  @protected
-  @override
-  void log(String message) => _sequelize.log(message);
-
-  @override
-  Future<Transaction> startUnmanagedTransaction() =>
-      _sequelize.startUnmanagedTransaction();
-
-  @override
-  Future<void> sync({bool force = false, bool alter = false}) =>
-      _sequelize.sync(force: force, alter: alter);
-
-  @override
-  Future<T> transaction<T>(
-    Future<T> Function(Transaction transaction) callback,
-  ) => _sequelize.transaction(callback);
-
-  @override
-  Future<void> truncate({
-    bool? cascade,
-    bool? restartIdentity,
-    bool? withoutForeignKeyChecks,
-  }) => _sequelize.truncate(
-    cascade: cascade,
-    restartIdentity: restartIdentity,
-    withoutForeignKeyChecks: withoutForeignKeyChecks,
-  );
 }
 
 class _GlobalModelsRegistry {

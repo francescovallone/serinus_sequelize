@@ -1,14 +1,13 @@
-import 'package:dotenv/dotenv.dart';
 import 'package:sequelize_orm/sequelize_orm.dart';
 import 'package:serinus/serinus.dart';
-import 'package:serinus_sequelize/seeders/user.seeder.dart';
+import 'user.seeder.dart';
 import 'package:serinus_sequelize/serinus_sequelize.dart';
-import 'package:serinus_sequelize/models/users.model.dart';
+import 'users.model.dart';
 
 class AppController extends Controller {
   AppController() : super('/') {
     on(Route.get('/seed'), (context) async {
-      final sequelize = context.use<SequelizeModule>();
+      final sequelize = context.use<Sequelize>();
       final users = context.use<UserModel>();
 
       await sequelize.sync(force: true, alter: true);
@@ -18,11 +17,11 @@ class AppController extends Controller {
       return await users.findAll();
     });
 
-    on(Route.get('/info'), (context) async {
-      final sequelize = context.use<SequelizeModule>();
-
-      return sequelize.models.map((e) => e.modelName).toList();
-    });
+    // on(Route.get('/info'), (context) async {
+    //   final sequelize = context.use<Sequelize>();
+  
+    //   return sequelize.models.map((e) => e.modelName).toList();
+    // });
 
     on(Route.get('/create'), (context) async {
       final users = context.use<UserModel>();
@@ -43,19 +42,18 @@ class AppController extends Controller {
 }
 
 class AppModule extends Module {
-  final DotEnv env;
 
-  AppModule({required this.env});
+  AppModule();
 
   @override
   List<Module> get imports => [
     SequelizeModule.createInstance(
       connection: SequelizeConnection.postgres(
-        host: env['DB_HOST'] ?? '',
-        database: env['DB_NAME'] ?? '',
-        user: env['DB_USER'] ?? '',
-        password: env['DB_PASSWORD'] ?? '',
-        port: int.parse(env['DB_PORT'] ?? ''),
+        host: 'postgres',
+        database: 'postgres',
+        user: 'postgres',
+        password: 'password',
+        port: 5432,
       ),
       models: [User.model],
       debug: true,
@@ -69,8 +67,6 @@ class AppModule extends Module {
 }
 
 Future<void> main(List<String> arguments) async {
-  var env = DotEnv()..load();
-
-  final app = await serinus.createApplication(entrypoint: AppModule(env: env));
+  final app = await serinus.createApplication(entrypoint: AppModule());
   await app.serve();
 }

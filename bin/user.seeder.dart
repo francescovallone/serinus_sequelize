@@ -1,5 +1,5 @@
 import 'package:sequelize_orm/sequelize_orm.dart';
-import 'package:serinus_sequelize/models/users.model.dart';
+import 'users.model.dart';
 
 class UserSeeder extends SequelizeSeeding<CreateUser> {
   @override
