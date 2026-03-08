@@ -1,6 +1,16 @@
 import 'package:sequelize_orm/sequelize_orm.dart';
 import 'package:serinus/serinus.dart';
 
+/// Sync modes for Sequelize synchronization.
+enum SyncMode {
+  /// Drops existing tables and recreates them.
+  force,
+  // Alters existing tables to match the model definitions without dropping them.
+  alter,
+  /// It does not perform any synchronization, allowing you to manage the database schema manually.
+  none,
+}
+
 class SequelizeModule extends Module {
 
   bool get isGlobal => true;
@@ -12,6 +22,7 @@ class SequelizeModule extends Module {
   final List<Model> models;
   final SequelizePoolOptions? pool;
   final bool debug;
+  final SyncMode syncMode;
   final bool normalizeJsonTypes;
 
   SequelizeModule._(
@@ -21,6 +32,7 @@ class SequelizeModule extends Module {
     this.pool,
     this.debug = false,
     this.normalizeJsonTypes = true,
+    this.syncMode = SyncMode.none,
   });
 
   factory SequelizeModule.createInstance({
@@ -30,6 +42,7 @@ class SequelizeModule extends Module {
     SequelizePoolOptions? pool,
     bool debug = false,
     bool normalizeJsonTypes = true,
+    SyncMode syncMode = SyncMode.none,
   }) {
     return SequelizeModule._(
       connection,
@@ -38,6 +51,7 @@ class SequelizeModule extends Module {
       pool: pool,
       debug: debug,
       normalizeJsonTypes: normalizeJsonTypes,
+      syncMode: syncMode,
     );
   }
 
@@ -56,7 +70,9 @@ class SequelizeModule extends Module {
     );
 
     await ds.initialize(models: models);
-    await ds.sync(force: true, alter: true);
+    if (syncMode != SyncMode.none) {
+      await ds.sync(force: syncMode == SyncMode.force, alter: syncMode == SyncMode.alter);
+    }
     _GlobalModelsRegistry.set({
       for (var model in models) model.runtimeType: model,
     });
