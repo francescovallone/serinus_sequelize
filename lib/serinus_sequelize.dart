@@ -1,47 +1,48 @@
 import 'package:sequelize_orm/sequelize_orm.dart';
 import 'package:serinus/serinus.dart';
 
+/// Sync modes for Sequelize synchronization.
+enum SyncMode {
+  /// Drops existing tables and recreates them.
+  force,
+  // Alters existing tables to match the model definitions without dropping them.
+  alter,
+  /// It does not perform any synchronization, allowing you to manage the database schema manually.
+  none,
+}
+
 class SequelizeModule extends Module {
+
+  bool get isGlobal => true;
 
   final _sequelize = Sequelize();
 
   final SequelizeCoreOptions connection;
-
   final dynamic Function(String)? logging;
-
   final List<Model> models;
-
   final SequelizePoolOptions? pool;
-
   final bool debug;
-
+  final SyncMode syncMode;
   final bool normalizeJsonTypes;
 
-  final bool forceSync;
-
-  final bool forceAlterDuringSync;
-
-
   SequelizeModule._(
-    this.connection, 
-    this.models,{
+    this.connection,
+    this.models, {
     this.logging,
     this.pool,
     this.debug = false,
     this.normalizeJsonTypes = true,
-    this.forceSync = false,
-    this.forceAlterDuringSync = false,
+    this.syncMode = SyncMode.none,
   });
 
-  factory SequelizeModule.postgres({
-    required PostgresConnection connection,
+  factory SequelizeModule.createInstance({
+    required SequelizeCoreOptions connection,
     required List<Model> models,
     dynamic Function(String)? logging,
     SequelizePoolOptions? pool,
     bool debug = false,
     bool normalizeJsonTypes = true,
-    bool forceSync = false,
-    bool forceAlterDuringSync = false,
+    SyncMode syncMode = SyncMode.none,
   }) {
     return SequelizeModule._(
       connection,
@@ -50,80 +51,11 @@ class SequelizeModule extends Module {
       pool: pool,
       debug: debug,
       normalizeJsonTypes: normalizeJsonTypes,
-      forceSync: forceSync,
-      forceAlterDuringSync: forceAlterDuringSync,
+      syncMode: syncMode,
     );
   }
 
-  factory SequelizeModule.mysql({
-    required MysqlConnection connection,
-    required List<Model> models,
-    dynamic Function(String)? logging,
-    SequelizePoolOptions? pool,
-    bool debug = false,
-    bool normalizeJsonTypes = true,
-    bool forceSync = false,
-    bool forceAlterDuringSync = false,
-  }) {
-    return SequelizeModule._(
-      connection,
-      models,
-      logging: logging,
-      pool: pool,
-      debug: debug,
-      normalizeJsonTypes: normalizeJsonTypes,
-      forceSync: forceSync,
-      forceAlterDuringSync: forceAlterDuringSync,
-    );
-  }
-
-  factory SequelizeModule.sqlite({
-    required SqliteConnection connection,
-    required List<Model> models,
-    dynamic Function(String)? logging,
-    SequelizePoolOptions? pool,
-    bool debug = false,
-    bool normalizeJsonTypes = true,
-    bool forceSync = false,
-    bool forceAlterDuringSync = false,
-  }) {
-    return SequelizeModule._(
-      connection,
-      models,
-      logging: logging,
-      pool: pool,
-      debug: debug,
-      normalizeJsonTypes: normalizeJsonTypes,
-      forceSync: forceSync,
-      forceAlterDuringSync: forceAlterDuringSync,
-    );
-  }
-
-  factory SequelizeModule.mssql({
-    required MssqlConnection connection,
-    required List<Model> models,
-    dynamic Function(String)? logging,
-    SequelizePoolOptions? pool,
-    bool debug = false,
-    bool normalizeJsonTypes = true,
-    bool forceSync = false,
-    bool forceAlterDuringSync = false,
-  }) {
-    return SequelizeModule._(
-      connection,
-      models,
-      logging: logging,
-      pool: pool,
-      debug: debug,
-      normalizeJsonTypes: normalizeJsonTypes,
-      forceSync: forceSync,
-      forceAlterDuringSync: forceAlterDuringSync,
-    );
-  }
-
-  static SequelizeFeatureModule features({
-    required List<Type> entities,
-  }) {
+  static SequelizeFeatureModule features({required List<Type> entities}) {
     return SequelizeFeatureModule(entities);
   }
 
@@ -136,20 +68,21 @@ class SequelizeModule extends Module {
       debug: debug,
       normalizeJsonTypes: normalizeJsonTypes,
     );
-    await ds.initialize(
-      models: models,
-    );
 
-    await ds.sync(
-      force: forceSync,
-      alter: forceAlterDuringSync,
-    );
+    await ds.initialize(models: models);
+    if (syncMode != SyncMode.none) {
+      await ds.sync(force: syncMode == SyncMode.force, alter: syncMode == SyncMode.alter);
+    }
     _GlobalModelsRegistry.set({
       for (var model in models) model.runtimeType: model,
     });
-    return DynamicModule(providers: [], exports: []);
+    return DynamicModule(
+      providers: [
+        Provider.forValue<Sequelize>(_sequelize),
+      ],
+      exports: [Sequelize],
+    );
   }
-
 }
 
 class _GlobalModelsRegistry {
